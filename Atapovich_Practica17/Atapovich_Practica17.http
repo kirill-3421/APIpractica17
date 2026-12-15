@@ -1,0 +1,6 @@
+@Atapovich_Practica17_HostAddress = http://localhost:5057
+
+GET {{Atapovich_Practica17_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
