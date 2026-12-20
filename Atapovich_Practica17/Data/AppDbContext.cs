@@ -12,6 +12,9 @@ namespace Atapovich_Practica17.Data
         public DbSet<Question> Questions => Set<Question>();
         public DbSet<AnswerOption> AnswerOptions => Set<AnswerOption>();
 
+        /// <summary>
+        /// связи БД
+        /// </summary>
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<User>(e =>
@@ -60,7 +63,7 @@ namespace Atapovich_Practica17.Data
         }
 
         /// <summary>
-        /// 
+        /// тестовые данные
         /// </summary>
         private static void SeedData(ModelBuilder mb)
         {

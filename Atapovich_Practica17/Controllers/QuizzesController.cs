@@ -1,38 +1,63 @@
 ﻿using Atapovich_Practica17.Data;
+using Atapovich_Practica17.DTO;
+using Atapovich_Practica17.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace Atapovich_Practica17.Controllers
 {
+    /// <summary>
+    /// контроллер для работы с квизами
+    /// </summary>
     [ApiController]
     [Route("api/[controller]")]
     public class QuizzesController : ControllerBase
     {
-        private readonly AppDbContext _db;
-        public QuizzesController(AppDbContext db) => _db = db;
+        private readonly IQuizService _service;
+        public QuizzesController(IQuizService service) => _service = service;
 
+        /// <summary>
+        /// получить список всех квизов
+        /// </summary>
         [HttpGet]
-        public async Task<IActionResult> GetAll()
-        {
-            var quizzes = await _db.Quizzes
-                .Include(q => q.Author)
-                .Include(q => q.Questions)
-                .AsNoTracking()
-                .ToListAsync();
+        public async Task<ActionResult<IEnumerable<QuizDto>>> GetAll() =>
+            Ok(await _service.GetAllAsync());
 
-            return Ok(quizzes);
+        /// <summary>
+        /// получить квиз по айди
+        /// </summary>
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<QuizDetailsDto>> GetById(int id) =>
+            Ok(await _service.GetByIdAsync(id));
+
+        /// <summary>
+        /// создать новый квиз
+        /// </summary>
+        [HttpPost]
+        public async Task<ActionResult<QuizDto>> Create(CreateQuizDto dto)
+        {
+            var created = await _service.CreateAsync(dto);
+            return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
         }
 
-        [HttpGet("{id:int}")]
-        public async Task<IActionResult> GetById(int id)
+        /// <summary>
+        /// обновить существующий квиз
+        /// </summary>
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> Update(int id, UpdateQuizDto dto)
         {
-            var quiz = await _db.Quizzes
-                .Include(q => q.Author)
-                .Include(q => q.Questions)
-                    .ThenInclude(qq => qq.AnswerOptions)
-                .FirstOrDefaultAsync(q => q.Id == id);
+            await _service.UpdateAsync(id, dto);
+            return NoContent();
+        }
 
-            return quiz is null ? NotFound() : Ok(quiz);
+        /// <summary>
+        /// удалить квиз по айди
+        /// </summary>
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            await _service.DeleteAsync(id);
+            return NoContent();
         }
     }
 }
